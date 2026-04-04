@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Order — Choreography</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:      #faf7f2;
+            --surface: #ffffff;
+            --border:  #e8e2d9;
+            --accent:  #c84b2f;
+            --gold:    #f5a623;
+            --success: #2d7a4f;
+            --text:    #1a1410;
+            --muted:   #8a7f74;
+            --light:   #f0ebe3;
+            --serif:   'DM Serif Display', Georgia, serif;
+            --sans:    'DM Sans', sans-serif;
+            --mono:    'DM Mono', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── Topbar ── */
+        .topbar {
+            background: var(--text);
+            color: #faf7f2;
+            padding: 10px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        .flow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #5a5048;
+        }
+
+        .flow .node {
+            background: #2a2520;
+            padding: 3px 10px;
+            border-radius: 3px;
+            color: var(--gold);
+        }
+
+        .flow .arr { color: #3a3028; }
+
+        .live {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #5a5048;
+        }
+
+        .dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: #4fcf8e;
+            box-shadow: 0 0 8px #4fcf8e;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%,100% { opacity:1; } 50% { opacity:0.3; }
+        }
+
+        /* ── Hero ── */
+        .hero {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 56px 40px 36px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: end;
+            gap: 40px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hero-tag {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .hero h1 {
+            font-family: var(--serif);
+            font-size: 54px;
+            font-weight: 400;
+            line-height: 1.08;
+            color: var(--text);
+        }
+
+        .hero h1 em {
+            color: var(--accent);
+            font-style: italic;
+        }
+
+        .hero-desc {
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 300;
+            line-height: 1.7;
+            max-width: 380px;
+        }
+
+        .hero-count {
+            text-align: right;
+        }
+
+        .hero-count .num {
+            font-family: var(--serif);
+            font-size: 72px;
+            line-height: 1;
+            color: var(--text);
+        }
+
+        .hero-count .lbl {
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* ── Layout ── */
+        .main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 36px 40px 60px;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 32px;
+            align-items: start;
+        }
+
+        /* ── Form card ── */
+        .form-card {
+            background: var(--text);
+            border-radius: 20px;
+            padding: 32px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .form-card h2 {
+            font-family: var(--serif);
+            font-size: 28px;
+            font-weight: 400;
+            color: #faf7f2;
+            margin-bottom: 4px;
+        }
+
+        .form-card .sub {
+            font-size: 12px;
+            color: #5a5048;
+            margin-bottom: 28px;
+            font-weight: 300;
+        }
+
+        .field label {
+            display: block;
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #5a5048;
+            margin-bottom: 8px;
+        }
+
+        .field input {
+            width: 100%;
+            background: #2a2520;
+            border: 1px solid #3a3028;
+            border-radius: 10px;
+            padding: 13px 16px;
+            font-family: var(--sans);
+            font-size: 15px;
+            color: #faf7f2;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            margin-bottom: 18px;
+        }
+
+        .field input::placeholder { color: #4a4038; }
+
+        .field input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(200,75,47,0.2);
+        }
+
+        .btn-place {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: var(--sans);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-place:hover:not(:disabled) {
+            background: #a83820;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(200,75,47,0.45);
+        }
+
+        .btn-place:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Toast */
+        .toast {
+            margin-top: 14px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast.success {
+            display: flex;
+            background: rgba(45,122,79,0.15);
+            border: 1px solid rgba(45,122,79,0.3);
+            color: #4fcf8e;
+        }
+
+        .toast.error {
+            display: flex;
+            background: rgba(200,75,47,0.15);
+            border: 1px solid rgba(200,75,47,0.3);
+            color: #f08070;
+        }
+
+        /* Pipeline */
+        .pipeline {
+            margin-top: 28px;
+            padding-top: 24px;
+            border-top: 1px solid #2a2520;
+        }
+
+        .pipe-lbl {
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #3a3028;
+            margin-bottom: 14px;
+        }
+
+        .pipe-step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: #5a5048;
+        }
+
+        .pipe-step:last-child { margin-bottom: 0; }
+
+        .pipe-icon { font-size: 14px; width: 20px; text-align: center; }
+
+        .pipe-bar {
+            flex: 1;
+            height: 1px;
+            background: #2a2520;
+        }
+
+        .pipe-port {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--gold);
+        }
+
+        /* ── Orders ── */
+        .orders-hd {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .orders-hd h2 {
+            font-family: var(--serif);
+            font-size: 28px;
+            font-weight: 400;
+        }
+
+        .hd-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .badge {
+            background: var(--accent);
+            color: white;
+            font-family: var(--mono);
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+        .btn-ref {
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-ref:hover {
+            border-color: var(--text);
+            color: var(--text);
+        }
+
+        /* Order cards */
+        .order-list { display: flex; flex-direction: column; gap: 10px; }
+
+        .order-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.2s;
+            animation: upIn 0.3s ease;
+        }
+
+        @keyframes upIn {
+            from { opacity:0; transform:translateY(8px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        .order-card:hover {
+            border-color: #d0c8bc;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+        }
+
+        .order-num {
+            font-family: var(--serif);
+            font-size: 24px;
+            color: var(--accent);
+            width: 40px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .order-sep {
+            width: 1px;
+            height: 36px;
+            background: var(--border);
+            flex-shrink: 0;
+        }
+
+        .order-info { flex: 1; min-width: 0; }
+
+        .order-food {
+            font-size: 15px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .order-status {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 3px;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-del {
+            flex-shrink: 0;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-size: 12px;
+            font-family: var(--sans);
+            font-weight: 500;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-del:hover {
+            background: #fdf0ee;
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Empty */
+        .empty {
+            text-align: center;
+            padding: 56px 20px;
+            color: var(--muted);
+        }
+
+        .empty-ico { font-size: 36px; margin-bottom: 12px; }
+
+        .empty p { font-size: 14px; font-weight: 300; }
+
+        .empty small {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: #b8b0a4;
+            display: block;
+            margin-top: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .spin { display:inline-block; animation: spin 0.7s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+    <div class="flow">
+        <span class="node">order:8081</span>
+        <span class="arr">──▶</span>
+        <span class="node">activemq</span>
+        <span class="arr">──▶</span>
+        <span class="node">payment:8082</span>
+        <span class="arr">+</span>
+        <span class="node">kitchen:8083</span>
+        <span class="arr">+</span>
+        <span class="node">delivery:8084</span>
+    </div>
+    <div class="live">
+        <div class="dot"></div>
+        <span>choreography active</span>
+    </div>
+</div>
+
+<!-- Hero -->
+<div class="hero">
+    <div>
+        <div class="hero-tag">// Event Choreography</div>
+        <h1>Đặt đơn<br><em>thực phẩm</em></h1>
+        <p class="hero-desc">
+            Mỗi service tự lắng nghe &amp; phản hồi —<br>không ai chỉ huy.
+        </p>
+    </div>
+    <div class="hero-count">
+        <div class="num" id="heroNum">0</div>
+        <div class="lbl">đơn hàng</div>
+    </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+    <!-- Form -->
+    <div class="form-card">
+        <h2>Đặt món</h2>
+        <p class="sub">Nhập món → hệ thống tự lo</p>
+
+        <div class="field">
+            <label>Tên món ăn</label>
+            <input type="text" id="food" placeholder="Phở bò, Bún bò..." autocomplete="off">
+        </div>
+
+        <button class="btn-place" id="createBtn" onclick="createOrder()">
+            Đặt ngay
+        </button>
+
+        <div id="toast" class="toast"></div>
+
+        <div class="pipeline">
+            <div class="pipe-lbl">Event flow</div>
+            <div class="pipe-step"><span class="pipe-icon">📋</span><span>order.created</span><span class="pipe-bar"></span><span class="pipe-port">:8081</span></div>
+            <div class="pipe-step"><span class="pipe-icon">💳</span><span>payment.success</span><span class="pipe-bar"></span><span class="pipe-port">:8082</span></div>
+            <div class="pipe-step"><span class="pipe-icon">🍳</span><span>food.ready</span><span class="pipe-bar"></span><span class="pipe-port">:8083</span></div>
+            <div class="pipe-step"><span class="pipe-icon">🚗</span><span>delivering</span><span class="pipe-bar"></span><span class="pipe-port">:8084</span></div>
+        </div>
+    </div>
+
+    <!-- Orders -->
+    <div>
+        <div class="orders-hd">
+            <h2>Danh sách đơn</h2>
+            <div class="hd-right">
+                <span id="badge" class="badge">0</span>
+                <button class="btn-ref" onclick="loadOrders(true)">↺ làm mới</button>
+            </div>
+        </div>
+        <div id="orderList" class="order-list">
+            <div class="empty">
+                <div class="empty-ico">🍽️</div>
+                <p>Đang tải...</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const API = "http://localhost:8081/api";
+
+    function showToast(msg, type = 'success') {
+        const t = document.getElementById('toast');
+        t.className = `toast ${type}`;
+        t.innerHTML = (type === 'success' ? '✓ ' : '✕ ') + msg;
+        clearTimeout(t._t);
+        t._t = setTimeout(() => t.className = 'toast', 3500);
+    }
+
+    async function createOrder() {
+        const input = document.getElementById('food');
+        const btn   = document.getElementById('createBtn');
+        const food  = input.value.trim();
+
+        if (!food) { showToast('Vui lòng nhập tên món ăn!', 'error'); input.focus(); return; }
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spin">↻</span> Đang đặt...';
+
+        try {
+            const res  = await fetch(`${API}/order?food=${encodeURIComponent(food)}`, { method: 'POST' });
+            const text = await res.text();
+            if (!res.ok) throw new Error(text);
+            showToast(text, 'success');
+            input.value = '';
+            await loadOrders();
+        } catch {
+            showToast('Lỗi kết nối server', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = 'Đặt ngay';
+        }
+    }
+
+    async function loadOrders(spinner = false) {
+        const list = document.getElementById('orderList');
+        if (spinner) list.innerHTML = `<div class="empty"><span class="spin" style="font-size:28px">↻</span></div>`;
+
+        try {
+            const res    = await fetch(`${API}/orders`);
+            const orders = await res.json();
+            const n      = orders.length;
+
+            document.getElementById('badge').textContent  = n;
+            document.getElementById('heroNum').textContent = n;
+
+            if (n === 0) {
+                list.innerHTML = `<div class="empty"><div class="empty-ico">🍽️</div><p>Chưa có đơn hàng nào</p><small>Đặt món đầu tiên để bắt đầu</small></div>`;
+                return;
+            }
+
+            list.innerHTML = orders.map(o => `
+                <div class="order-card" id="row-${o.id}">
+                    <div class="order-num">#${o.id}</div>
+                    <div class="order-sep"></div>
+                    <div class="order-info">
+                        <div class="order-food">${o.food ?? o.product}</div>
+                        <div class="order-status">status: ${o.status ?? 'PENDING'}</div>
+                    </div>
+                    <button class="btn-del" onclick="deleteOrder(${o.id})">Xóa</button>
+                </div>
+            `).join('');
+        } catch {
+            list.innerHTML = `<div class="empty"><div class="empty-ico">⚠️</div><p>Không thể kết nối server</p><small>kiểm tra order-service :8081</small></div>`;
+        }
+    }
+
+    async function deleteOrder(id) {
+        if (!confirm(`Xóa đơn #${id}?`)) return;
+        try {
+            await fetch(`${API}/order/${id}`, { method: 'DELETE' });
+            const row = document.getElementById(`row-${id}`);
+            if (row) {
+                row.style.transition = 'opacity 0.2s, transform 0.2s';
+                row.style.opacity = '0';
+                row.style.transform = 'translateX(12px)';
+                setTimeout(loadOrders, 220);
+            }
+        } catch { alert('Lỗi khi xóa'); }
+    }
+
+    document.getElementById('food').addEventListener('keydown', e => {
+        if (e.key === 'Enter') createOrder();
+    });
+
+    loadOrders(true);
+</script>
+</body>
+</html>

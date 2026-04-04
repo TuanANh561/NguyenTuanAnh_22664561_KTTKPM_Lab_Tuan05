@@ -1,0 +1,26 @@
+CREATE DATABASE food_db;
+USE food_db;
+
+CREATE TABLE orders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    food VARCHAR(100),
+    status VARCHAR(50) DEFAULT 'PENDING'
+);
+
+CREATE TABLE payments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT,
+    status VARCHAR(50) DEFAULT 'PAID'
+);
+
+CREATE TABLE kitchens (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT,
+    status VARCHAR(50) DEFAULT 'PREPARING'
+);
+
+CREATE TABLE deliveries (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT,
+    status VARCHAR(50) DEFAULT 'DELIVERING'
+);
