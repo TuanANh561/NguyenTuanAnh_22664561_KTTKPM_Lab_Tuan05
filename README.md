@@ -1,1 +1,2 @@
-Hiện chưa làm xong
+Chưa hoàn thiện
+
