@@ -1,23 +1,26 @@
-CREATE DATABASE micro_order_db;
-CREATE DATABASE micro_payment_db;
-CREATE DATABASE micro_shipping_db;
+CREATE DATABASE food_db;
+USE food_db;
 
-USE micro_order_db;
 CREATE TABLE orders (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    product VARCHAR(100)
+    food VARCHAR(100),
+    status VARCHAR(50) DEFAULT 'PENDING'
 );
 
-USE micro_payment_db;
 CREATE TABLE payments (
     id INT AUTO_INCREMENT PRIMARY KEY,
     order_id INT,
-    amount DOUBLE
+    status VARCHAR(50) DEFAULT 'PAID'
 );
 
-USE micro_shipping_db;
-CREATE TABLE shipping (
+CREATE TABLE kitchens (
     id INT AUTO_INCREMENT PRIMARY KEY,
     order_id INT,
-    address VARCHAR(255)
+    status VARCHAR(50) DEFAULT 'PREPARING'
+);
+
+CREATE TABLE deliveries (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT,
+    status VARCHAR(50) DEFAULT 'DELIVERING'
 );

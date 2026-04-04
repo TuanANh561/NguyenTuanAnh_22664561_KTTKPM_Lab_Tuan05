@@ -605,6 +605,16 @@
         }
     }
 
+/*************  ✨ Windsurf Command ⭐  *************/
+/**
+ * Xóa đơn hàng có id là `id`
+ * @param {number} id
+ * @returns {Promise<void>}
+ * @throws {Error} nếu có lỗi khi xóa
+ * @example
+ * deleteOrder(1).then(() => console.log('Xóa đơn thành công')).catch(err => console.error('Lỗi khi xóa', err));
+ */
+/*******  5480d7a8-7bc4-4f7b-9660-07e0d1b079d0  *******/
     async function deleteOrder(id) {
         if (!confirm(`Xóa đơn #${id}?`)) return;
         try {
